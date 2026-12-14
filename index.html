@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="Controle financeiro pessoal para Android e Desktop sincronizado com Google Sheets." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Res Pecuniariae — Controle Financeiro</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24">
+            <path d="M5 23 L12 15 L17 19 L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="20,8 27,8 27,15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Res Pecuniariae</h1>
+          <span>Google Sheets Sync</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="transacoes">
+          <span class="nav-icon">💸</span>
+          <span>Transações</span>
+        </button>
+        <button class="nav-item" data-view="recorrencias">
+          <span class="nav-icon">🔁</span>
+          <span>Fixas e Recorrentes</span>
+        </button>
+        <button class="nav-item" data-view="contas">
+          <span class="nav-icon">🏦</span>
+          <span>Contas e Categorias</span>
+        </button>
+        <button class="nav-item" data-view="config">
+          <span class="nav-icon">⚙️</span>
+          <span>Sincronização</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btnInstallDesktop" class="btn btn-secondary btn-block hidden">
+          📲 Instalar App
+        </button>
+        <button id="btnNewTxDesktop" class="btn btn-primary btn-block">
+          + Novo Lançamento
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="month-picker">
+            <button id="btnPrevMonth" class="icon-btn" title="Mês anterior" aria-label="Mês anterior">‹</button>
+            <button id="btnCurrentMonth" class="month-label" title="Voltar para o mês atual">—</button>
+            <button id="btnNextMonth" class="icon-btn" title="Próximo mês" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="btnSyncStatus" class="sync-pill" title="Sincronizar com Google Sheets">
+            <span class="sync-dot"></span>
+            <span class="sync-text">Local</span>
+          </button>
+          <button id="btnThemeToggle" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">🌙</button>
+        </div>
+      </header>
+
+      <main id="viewContainer" class="view-container" aria-live="polite"></main>
+    </div>
+
+    <!-- Bottom Nav Mobile (Android) -->
+    <nav class="bottom-nav" aria-label="Navegação mobile">
+      <button class="bnav-item active" data-view="dashboard">
+        <span>📊</span>
+        <small>Início</small>
+      </button>
+      <button class="bnav-item" data-view="transacoes">
+        <span>💸</span>
+        <small>Extrato</small>
+      </button>
+      <button class="bnav-fab" id="btnNewTxMobile" aria-label="Novo lançamento">+</button>
+      <button class="bnav-item" data-view="recorrencias">
+        <span>🔁</span>
+        <small>Fixas</small>
+      </button>
+      <button class="bnav-item" data-view="config">
+        <span>⚙️</span>
+        <small>Sync</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalContent" class="modal-card"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
