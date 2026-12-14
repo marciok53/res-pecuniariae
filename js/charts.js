@@ -85,17 +85,18 @@ export function renderDonutChart(container, breakdown) {
   const segments = items.map((item) => {
     const pct = item.valor / total;
     const dash = pct * circumference;
+    const color = safeHexColor(item.cor);
     const seg = `
       <circle
         cx="${cx}" cy="${cy}" r="${r}"
         fill="none"
-        stroke="${item.cor}"
+        stroke="${color}"
         stroke-width="24"
         stroke-dasharray="${dash} ${circumference - dash}"
         stroke-dashoffset="${-offset}"
         transform="rotate(-90 ${cx} ${cy})"
       >
-        <title>${item.nome}: ${formatBRL(item.valor)} (${Math.round(pct * 100)}%)</title>
+        <title>${escapeHtml(item.nome)}: ${formatBRL(item.valor)} (${Math.round(pct * 100)}%)</title>
       </circle>
     `;
     offset += dash;
@@ -104,10 +105,11 @@ export function renderDonutChart(container, breakdown) {
 
   const legend = items.slice(0, 6).map((item) => {
     const pct = Math.round((item.valor / total) * 100);
+    const color = safeHexColor(item.cor);
     return `
       <div class="donut-legend-row">
         <span class="donut-legend-name">
-          <i class="dot" style="background:${item.cor}"></i>
+          <i class="dot" style="background:${color}"></i>
           ${escapeHtml(item.nome)}
         </span>
         <span class="donut-legend-val">${formatBRL(item.valor)} <small>(${pct}%)</small></span>
@@ -129,6 +131,10 @@ export function renderDonutChart(container, breakdown) {
       <div class="donut-legend">${legend}</div>
     </div>
   `;
+}
+
+function safeHexColor(color, fallback = "#64748B") {
+  return /^#[0-9a-fA-F]{3,8}$/.test(String(color || "").trim()) ? String(color).trim() : fallback;
 }
 
 function escapeHtml(str) {

@@ -28,7 +28,6 @@ export const DEFAULT_CATEGORIES = [
   { id: "cat_outros_rec", nome: "Outras Receitas", tipo: "receita", cor: "#84CC16", icone: "plus-circle", ativa: true }
 ];
 
-export const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1Qbv8JlPlcaf0o48u79RDIAXS-gB5FOfAkxp7QQFy6mc/edit";
 
 export function uid(prefix = "id") {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -91,6 +90,7 @@ function createInitialState() {
     pendingOps: [],
     settings: {
       scriptUrl: "",
+      spreadsheetUrl: "",
       apiToken: "",
       theme: "dark",
       lastSyncAt: null,

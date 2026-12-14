@@ -8,17 +8,48 @@ import { store } from "./store.js";
 let syncing = false;
 let autoSyncTimer = null;
 
+function validateScriptUrl(url) {
+  const cleanUrl = (url || "").trim();
+  if (!cleanUrl) {
+    throw new Error("Informe a URL do App da Web (Google Apps Script).");
+  }
+  if (cleanUrl.includes("docs.google.com/spreadsheets")) {
+    throw new Error("Você colou o link da planilha. Cole a URL da implantação do Apps Script (começa com https://script.google.com/macros/s/.../exec).");
+  }
+  if (!cleanUrl.startsWith("https://script.google.com/macros/s/")) {
+    throw new Error("URL inválida. Ela deve começar com https://script.google.com/macros/s/ e terminar com /exec.");
+  }
+  if (cleanUrl.endsWith("/dev")) {
+    throw new Error("URL terminada em /dev é apenas de teste. Use a URL de produção terminada em /exec (Implantar > Gerenciar implantações).");
+  }
+  return cleanUrl;
+}
+
 async function postToScript(url, payload) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload),
-    redirect: "follow"
-  });
+  const cleanUrl = validateScriptUrl(url);
+  let response;
+  try {
+    response = await fetch(cleanUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
+  } catch (err) {
+    throw new Error(
+      "Falha de conexão (Failed to fetch). Verifique no Apps Script se 'Quem pode acessar' está definido como 'Qualquer pessoa' (e gere uma Nova implantação se alterou) e se a URL termina em /exec."
+    );
+  }
   if (!response.ok) {
     throw new Error(`Erro HTTP ${response.status} ao comunicar com Google Sheets.`);
   }
-  const data = await response.json();
+  const text = await response.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("O Apps Script retornou HTML em vez de JSON. Verifique se a implantação está publicada para 'Qualquer pessoa' e autorizada.");
+  }
   if (!data || data.ok === false) {
     throw new Error((data && data.error) || "Erro desconhecido retornado pelo Apps Script.");
   }
@@ -30,8 +61,7 @@ export function isConfigured() {
 }
 
 export async function testConnection(url, token = "") {
-  const cleanUrl = (url || "").trim();
-  if (!cleanUrl) throw new Error("Informe a URL do App da Web (Google Apps Script).");
+  const cleanUrl = validateScriptUrl(url);
   return postToScript(cleanUrl, { action: "ping", token });
 }
 

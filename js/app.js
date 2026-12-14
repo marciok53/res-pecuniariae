@@ -4,7 +4,6 @@
 
 import {
   store,
-  SPREADSHEET_URL,
   todayISO,
   currentMonthKey,
   formatBRL,
@@ -573,11 +572,21 @@ function renderAccountsAndCategories() {
 
 // ---------- View 5: Configurações & Sync ----------
 
+function safeColor(color, fallback = "#64748B") {
+  return /^#[0-9a-fA-F]{3,8}$/.test(String(color || "").trim()) ? String(color).trim() : fallback;
+}
+
+function safeSpreadsheetUrl(url) {
+  const clean = String(url || "").trim();
+  return clean.startsWith("https://docs.google.com/spreadsheets/") ? clean : "";
+}
+
 function renderConfig() {
   const s = store.state.settings;
   const lastSync = s.lastSyncAt
     ? new Date(s.lastSyncAt).toLocaleString("pt-BR")
     : "Nunca sincronizado";
+  const sheetLink = safeSpreadsheetUrl(s.spreadsheetUrl);
 
   $view.innerHTML = `
     <div class="section-header">
@@ -585,9 +594,11 @@ function renderConfig() {
         <h2>Sincronização com Google Sheets</h2>
         <p>Última sincronização: <strong>${esc(lastSync)}</strong>${s.spreadsheetTitle ? ` • Planilha: ${esc(s.spreadsheetTitle)}` : ""}</p>
       </div>
-      <a class="btn btn-secondary" href="${SPREADSHEET_URL}" target="_blank" rel="noopener noreferrer">
-        📄 Abrir Planilha no Drive
-      </a>
+      ${sheetLink ? `
+        <a class="btn btn-secondary" href="${esc(sheetLink)}" target="_blank" rel="noopener noreferrer">
+          📄 Abrir Planilha no Drive
+        </a>
+      ` : ""}
     </div>
 
     <div class="grid-2">
@@ -599,8 +610,12 @@ function renderConfig() {
             <input id="cfgUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(s.scriptUrl)}" />
           </div>
           <div class="form-field full">
-            <label for="cfgToken">Token de Segurança (opcional — igual ao API_TOKEN no Code.gs)</label>
-            <input id="cfgToken" class="input" type="password" placeholder="Deixe em branco se não definiu API_TOKEN" value="${esc(s.apiToken)}" />
+            <label for="cfgToken">Token de Segurança (recomendado — igual ao API_TOKEN no Code.gs)</label>
+            <input id="cfgToken" class="input" type="password" placeholder="Defina uma senha forte no Code.gs e repita aqui" value="${esc(s.apiToken)}" />
+          </div>
+          <div class="form-field full">
+            <label for="cfgSheetUrl">Link da sua Planilha no Drive (opcional — apenas atalho)</label>
+            <input id="cfgSheetUrl" class="input" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." value="${esc(s.spreadsheetUrl || "")}" />
           </div>
           <div class="form-field full" style="flex-direction:row;flex-wrap:wrap;gap:8px">
             <button type="submit" class="btn btn-primary">Salvar e Testar</button>
@@ -641,7 +656,8 @@ function renderConfig() {
     e.preventDefault();
     const scriptUrl = document.getElementById("cfgUrl").value.trim();
     const apiToken = document.getElementById("cfgToken").value.trim();
-    store.updateSettings({ scriptUrl, apiToken });
+    const spreadsheetUrl = safeSpreadsheetUrl(document.getElementById("cfgSheetUrl").value);
+    store.updateSettings({ scriptUrl, apiToken, spreadsheetUrl });
 
     if (!scriptUrl) {
       toast("URL removida. Modo local ativado.");
